@@ -1,0 +1,15 @@
+# All log files
+*.log
+
+# Vivado Simulator
+xsim.dir/
+xvlog.pb
+xelab.pb
+xsim*.jou
+
+# .dvt directory except selected files
+.dvt/*
+!.dvt/default.build
+!.dvt/default.ls
+
+*.wdb
