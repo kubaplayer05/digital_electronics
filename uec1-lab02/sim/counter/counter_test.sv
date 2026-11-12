@@ -7,17 +7,24 @@ module counter_test;
 
 logic clk, rst_n;
 
-logic [3:0] value;
+logic [3:0] value, expected;
 logic enabled;
+logic overflow;
 
+localparam int WIDTH = 4;
+localparam logic [WIDTH-1:0] MAX_COUNT = 10;
 
 /* Submodules placement */
 
-counter dut (
+counter #(
+    .WIDTH(WIDTH),
+    .MAX_COUNT(MAX_COUNT)
+) dut (
     .clk,
     .rst_n,
     .enabled,
-    .value
+    .value,
+    .overflow
 );
 
 
@@ -48,9 +55,11 @@ task test_enabled_counter();
 
     reset();
 
-    for (int i = 0; i < 10; ++i) begin
-        assert (value == i) else begin
-            $error("value: exp: %1d, rcv: %1d", i, value);
+    for (int i = 0; i < 16; ++i) begin
+        expected = (i % (MAX_COUNT + 1));
+
+        assert (value == expected) else begin
+            $error("value: exp: %1d, rcv: %1d", expected, value);
         end
         @(negedge clk);
     end
@@ -73,6 +82,7 @@ end
 initial begin
     rst_n = 1'b1;
     enabled = 1'b0;
+    expected = 4'b0;
 
     test_disabled_counter();
     test_enabled_counter();
