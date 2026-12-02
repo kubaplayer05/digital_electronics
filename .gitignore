@@ -1,0 +1,13 @@
+# Vivado / xsim outputs
+*.log
+*.jou
+*.str
+*.pb
+*.wdb
+.Xil/
+xsim.dir/
+build/
+
+# Python
+__pycache__/
+*.pyc
