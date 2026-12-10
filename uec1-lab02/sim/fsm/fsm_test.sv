@@ -11,6 +11,7 @@ localparam logic [3:0] LED_COUNT = 12;
 
 logic clk, rst_n, en;
 logic trigger, done, led;
+logic exp_done, exp_led;
 
 
 
@@ -44,6 +45,9 @@ task test_non_triggered_fsm();
         assert (!done) else begin
             $error("done: exp: %b, rcv: %b", 1'b0, done);
         end
+        assert (!led) else begin
+            $error("led: exp: %b, rcv: %b", 1'b0, led);
+        end
         @(negedge clk);
     end
 endtask
@@ -63,20 +67,15 @@ task test_triggered_fsm();
                 if(i == 40) en = 1'b0;
 
                 @(negedge clk);
-                if (i < MAX_COUNT) begin
-                    assert (!done) else begin
-                        $error("done exp: %b, rcv: %b", 1'b0, done);
-                    end
-                end else if (i < MAX_COUNT + DONE_COUNT) begin
-                    assert (done) else begin
-                        $error("done exp: %b, rcv: %b", 1'b1, done);
-                    end
-                end
-            end
+                exp_done = (i >= MAX_COUNT) && (i < MAX_COUNT + DONE_COUNT);
+                exp_led = (i >= LED_COUNT) && (i < MAX_COUNT) && i[2] && en;
 
-            @(negedge clk);
-            assert (!done) else begin
-                $error("done exp: %b, rcv: %b", 1'b0, done);
+                assert (done == exp_done) else begin
+                    $error("done exp: %b, rcv: %b", exp_done, done);
+                end
+                assert (led == exp_led) else begin
+                    $error("led exp: %b, rcv: %b", exp_led, led);
+                end
             end
         end
     join
@@ -97,6 +96,7 @@ end
 /* Test */
 
 initial begin
+    rst_n = 1'b1;
     trigger = 1'b0;
     en = 1'b1;
 

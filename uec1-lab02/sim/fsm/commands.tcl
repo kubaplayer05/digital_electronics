@@ -39,7 +39,9 @@ add_wave_divider "TOP signals (fsm_test)"
 add_wave /fsm_test/clk
 add_wave /fsm_test/rst_n
 add_wave /fsm_test/trigger
+add_wave /fsm_test/en
 add_wave /fsm_test/done
+add_wave /fsm_test/led
 
 # ---------------------------------------------------------------------------- #
 # Show selected DUT instance signals
